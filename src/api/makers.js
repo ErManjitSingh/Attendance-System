@@ -37,9 +37,17 @@ export function isUserActiveFlag(user) {
   return user?.active !== false;
 }
 
+export function isAttendanceUser(maker) {
+  if (!maker || maker.active === false) return false;
+  const status = String(maker.status || '').trim().toLowerCase();
+  if (status === 'blocked' || status === 'inactive') return false;
+  const designation = normalizeDesignation(maker.designation);
+  const userType = String(maker.userType || '').trim().toLowerCase();
+  return designation !== 'admin' && userType !== 'admin';
+}
+
 export function filterAttendanceRoles(makers) {
-  const roles = new Set(['executive', 'team leader', 'manager']);
-  return makers.filter((m) => m.active !== false && roles.has(normalizeDesignation(m.designation)));
+  return makers.filter(isAttendanceUser);
 }
 
 export function emptySalaryEntry() {
