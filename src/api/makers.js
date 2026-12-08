@@ -37,13 +37,16 @@ export function isUserActiveFlag(user) {
   return user?.active !== false;
 }
 
+function isRahilSamyalAdmin(maker) {
+  const name = getMakerName(maker).replace(/\s+/g, ' ').trim().toLowerCase();
+  return name === 'rahil samyal' && normalizeDesignation(maker.designation) === 'admin';
+}
+
 export function isAttendanceUser(maker) {
   if (!maker || maker.active === false) return false;
+  if (isRahilSamyalAdmin(maker)) return false;
   const status = String(maker.status || '').trim().toLowerCase();
-  if (status === 'blocked' || status === 'inactive') return false;
-  const designation = normalizeDesignation(maker.designation);
-  const userType = String(maker.userType || '').trim().toLowerCase();
-  return designation !== 'admin' && userType !== 'admin';
+  return status !== 'blocked' && status !== 'inactive';
 }
 
 export function filterAttendanceRoles(makers) {
